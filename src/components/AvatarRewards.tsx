@@ -20,6 +20,20 @@ export function AvatarRewards({ userProfile, completedTasksCount }: AvatarReward
         { id: 3, name: 'Monitor Ultra-Wide', icon: '🖥️', required: 30, unlocked: completedTasksCount >= 30 },
         { id: 4, name: 'Mascota Creativa', icon: '🦊', required: 50, unlocked: completedTasksCount >= 50 },
       ];
+    } else if (profession.includes('contaduría') || profession.includes('contaduria') || profession.includes('contable') || profession.includes('accounting')) {
+      return [
+        { id: 1, name: 'Calculadora Financiera', icon: '📟', required: 5, unlocked: completedTasksCount >= 5 },
+        { id: 2, name: 'Libro Mayor Dorado', icon: '📒', required: 15, unlocked: completedTasksCount >= 15 },
+        { id: 3, name: 'Balance General Maestro', icon: '📊', required: 30, unlocked: completedTasksCount >= 30 },
+        { id: 4, name: 'Maletín Ejecutivo', icon: '💼', required: 50, unlocked: completedTasksCount >= 50 },
+      ];
+    } else if (profession.includes('salud') || profession.includes('medicina') || profession.includes('enfermería') || profession.includes('psicología')) {
+      return [
+        { id: 1, name: 'Estetoscopio de Plata', icon: '🩺', required: 5, unlocked: completedTasksCount >= 5 },
+        { id: 2, name: 'Kit de Primeros Auxilios', icon: '🩹', required: 15, unlocked: completedTasksCount >= 15 },
+        { id: 3, name: 'Microscopio Avanzado', icon: '🔬', required: 30, unlocked: completedTasksCount >= 30 },
+        { id: 4, name: 'Bata de Especialista', icon: '🥼', required: 50, unlocked: completedTasksCount >= 50 },
+      ];
     } else if (profession.includes('arquitectura') || profession.includes('ingeniería')) {
       return [
         { id: 1, name: 'Regla T y Escuadras', icon: '📐', required: 5, unlocked: completedTasksCount >= 5 },

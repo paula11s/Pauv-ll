@@ -21,7 +21,8 @@ import { translations } from './translations';
 
 import { TaskModal } from './components/TaskModal';
 
-const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_API_KEY });
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+
 const INITIAL_ROUTINES: Routine[] = [
   { id: 'r1', title: 'Despertar y estirar', time: '07:00', completed: false, notificationType: 'none' },
   { id: 'r2', title: 'Revisar agenda del día', time: '08:30', completed: false, notificationType: 'none' },
@@ -155,7 +156,7 @@ REGLAS DE INTERACCIÓN:
 8. REGLA ESTRICTA SOBRE TAREAS: NO INVENTES TAREAS. SOLO debes agregar objetos en el arreglo "tareas" si el usuario EXPLICITAMENTE te pide que agregues una tarea, o si menciona claramente algo que tiene que hacer. Si no hay tareas nuevas explícitas, deja el arreglo "tareas" vacío.
 
 ESTRUCTURA DEL JSON:
-
+{
   "interaccion": {
     "mensaje_ia": "Aquí va tu respuesta amigable y motivadora",
     "emocion_sugerida": "alegre | calma | enfoque",
