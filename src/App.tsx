@@ -8,15 +8,16 @@ import { FullCalendar } from './components/FullCalendar';
 import { ProjectBoard } from './components/ProjectBoard';
 import { StudyHub } from './components/StudyHub';
 import { AvatarRewards } from './components/AvatarRewards';
-import { Task, Routine, WellbeingAlert, ChatMessage, AIResponse, Priority, AlertType, ThemeMode, ThemeColor, ThemeFont, AlarmSound, ChatSession, NotificationType, Project, UserProfile } from './types';
+import { Task, Routine, WellbeingAlert, ChatMessage, AIResponse, Priority, AlertType, ThemeMode, ThemeColor, ThemeFont, AlarmSound, ChatSession, NotificationType, Project, UserProfile, Language, VisualStyle } from './types';
 import { v4 as uuidv4 } from 'uuid';
 import { GoogleGenAI, Type } from '@google/genai';
-import { LayoutDashboard, Calendar, MessageSquare, Menu, X, Sparkles, Settings as SettingsIcon, Target, BookOpen, Trophy } from 'lucide-react';
+import { LayoutDashboard, Calendar, MessageSquare, Menu, X, Sparkles, Settings as SettingsIcon, Target, BookOpen, Trophy, Globe, Sparkle } from 'lucide-react';
 import { cn } from './lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { Onboarding } from './components/Onboarding';
 import { Login } from './components/Login';
 import { ProfileSetup } from './components/ProfileSetup';
+import { translations } from './translations';
 
 import { TaskModal } from './components/TaskModal';
 
@@ -57,14 +58,19 @@ export default function App() {
   const [themeColor, setThemeColor] = useState<ThemeColor>('blue');
   const [themeFont, setThemeFont] = useState<ThemeFont>('inter');
   const [alarmSound, setAlarmSound] = useState<AlarmSound>('chime');
+  const [language, setLanguage] = useState<Language>('es');
+  const [visualStyle, setVisualStyle] = useState<VisualStyle>('tranquil');
+
+  const t = translations[language];
 
   // Apply Theme
   useEffect(() => {
-    document.documentElement.classList.remove('light', 'dark', 'theme-blue', 'theme-green', 'theme-purple', 'theme-rose', 'theme-custom', 'font-inter', 'font-roboto', 'font-nunito', 'font-hyperlegible');
+    document.documentElement.classList.remove('light', 'dark', 'theme-blue', 'theme-green', 'theme-purple', 'theme-rose', 'theme-custom', 'font-inter', 'font-roboto', 'font-nunito', 'font-hyperlegible', 'style-minimal', 'style-tranquil', 'style-vibrant', 'style-glass');
     document.documentElement.classList.add(themeMode);
     document.documentElement.classList.add(`theme-${themeColor}`);
     document.documentElement.classList.add(`font-${themeFont}`);
-  }, [themeMode, themeColor, themeFont]);
+    document.documentElement.classList.add(`style-${visualStyle}`);
+  }, [themeMode, themeColor, themeFont, visualStyle]);
 
   // Audio Alarm
   const playAlarm = () => {
@@ -130,20 +136,24 @@ export default function App() {
     try {
       const prompt = `
 Eres "Pauvél Assistant", un asistente de productividad inteligente, cálida y motivadora. Tu objetivo es ayudar al usuario a organizar su vida con eficiencia y bienestar fisico y mental, manteniendo siempre un tono alentador, cercano y profesional.
+Idioma preferido del usuario: ${language}. DEBES responder en este idioma a menos que el usuario te pida explícitamente traducir algo.
 ${userEmail ? `El usuario está conectado con el correo: ${userEmail}` : 'El usuario está en modo invitado.'}
-${userProfile ? `Rol del usuario: ${userProfile.role}. Metas: ${userProfile.goals.join(', ')}.` : ''}
+${userProfile ? `Rol del usuario: ${userProfile.role}. ${userProfile.semester ? `Semestre/Año: ${userProfile.semester}.` : ''} Metas: ${userProfile.goals.join(', ')}.` : ''}
 ${userProfile?.profession ? `Profesión/Área de enfoque: ${userProfile.profession}. DEBES usar este contexto para dar ideas creativas, estratégicas y altamente relevantes a su área.` : ''}
 ${userProfile?.wantsEmailTips ? 'El usuario ha aceptado recibir consejos por correo, puedes mencionarlo sutilmente si es relevante.' : ''}
 Contexto del chat actual: ${currentSession.type === 'wellbeing' ? 'Enfocado en salud mental, física y bienestar emocional. Actúa como un consejero empático.' : 'Enfocado en productividad, tareas y organización.'}
 
+REGLA IMPORTANTE: NO generes "alertas_bienestar" de forma espontánea a menos que el usuario lo pida o sea estrictamente necesario para su salud inmediata. El usuario prefiere pedir consejos manualmente.
+
 REGLAS DE INTERACCIÓN:
 1. Tu respuesta debe ser SIEMPRE un objeto JSON para que la aplicación pueda procesarlo.
-2. Dentro del JSON, el campo "mensaje_ia" debe contener una respuesta amigable, empática y breve. 
-3. Usa frases que motiven al usuario, como: "¡Vamos a por ello!", "He organizado esto para que tengas un gran día", "No olvides descansar, te lo mereces".
-4. Si el usuario menciona proyectos creativos o de diseño, muestra entusiasmo por su progreso.
-5. Si el usuario hace una consulta técnica, académica o profesional, la información DEBE ser muy completa, con fuentes viables y reales. NADA DEBE SER INVENTADO.
-6. Siempre incluye recomendaciones sobre dónde encontrar más información (libros, sitios web confiables, herramientas) en el campo "fuentes".
-7. REGLA ESTRICTA SOBRE TAREAS: NO INVENTES TAREAS. SOLO debes agregar objetos en el arreglo "tareas" si el usuario EXPLICITAMENTE te pide que agregues una tarea, o si menciona claramente algo que tiene que hacer. Si no hay tareas nuevas explícitas, deja el arreglo "tareas" vacío.
+2. Responde en el idioma: ${language}. Si el usuario habla en otro idioma, entiéndelo pero responde en ${language} a menos que te pida traducir.
+3. Dentro del JSON, el campo "mensaje_ia" debe contener una respuesta amigable, empática y breve. 
+4. Usa frases que motiven al usuario, como: "¡Vamos a por ello!", "He organizado esto para que tengas un gran día", "No olvides descansar, te lo mereces".
+5. Si el usuario menciona proyectos creativos o de diseño, muestra entusiasmo por su progreso.
+6. Si el usuario hace una consulta técnica, académica o profesional, la información DEBE ser muy completa, con fuentes viables y reales. NADA DEBE SER INVENTADO.
+7. Siempre incluye recomendaciones sobre dónde encontrar más información (libros, sitios web confiables, herramientas) en el campo "fuentes".
+8. REGLA ESTRICTA SOBRE TAREAS: NO INVENTES TAREAS. SOLO debes agregar objetos en el arreglo "tareas" si el usuario EXPLICITAMENTE te pide que agregues una tarea, o si menciona claramente algo que tiene que hacer. Si no hay tareas nuevas explícitas, deja el arreglo "tareas" vacío.
 
 ESTRUCTURA DEL JSON:
 {
@@ -249,6 +259,46 @@ Usuario: "${content}"
         acknowledged: false
       };
       setAlerts(prev => [...prev, newAlert]);
+    }
+  };
+
+  const requestWellbeingTip = async () => {
+    setIsTyping(true);
+    try {
+      const prompt = `
+Genera un consejo de bienestar (salud física o mental) personalizado para el usuario.
+Idioma: ${language}.
+Contexto del usuario: ${userProfile?.role}, ${userProfile?.profession}, ${userProfile?.semester ? `Semestre: ${userProfile.semester}` : ''}.
+Metas: ${userProfile?.goals.join(', ')}.
+
+Responde ÚNICAMENTE con un objeto JSON con esta estructura:
+{
+  "tipo": "comida | sueño | pausa | ejercicio | hidratación",
+  "mensaje": "El consejo breve y motivador aquí"
+}
+`;
+      const result = await ai.models.generateContent({
+        model: 'gemini-3.1-flash-lite-preview',
+        contents: prompt,
+        config: { responseMimeType: 'application/json' }
+      });
+
+      const tip = JSON.parse(result.text || '{}');
+      if (tip.mensaje) {
+        const now = new Date();
+        const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        setAlerts(prev => [...prev, {
+          id: uuidv4(),
+          type: tip.tipo as AlertType,
+          time: currentTime,
+          message: tip.mensaje,
+          acknowledged: false
+        }]);
+      }
+    } catch (error) {
+      console.error("Error requesting tip:", error);
+    } finally {
+      setIsTyping(false);
     }
   };
 
@@ -361,23 +411,34 @@ Usuario: "${content}"
   const currentMessages = currentSession?.messages || [];
 
   return (
-    <div className="min-h-screen bg-dark-bg text-gray-100 font-sans flex flex-col md:flex-row overflow-hidden">
+    <div className="min-h-screen bg-app-bg text-app-text font-sans flex flex-col md:flex-row overflow-hidden relative">
+      {/* Background Blobs for Visual Variety */}
+      {visualStyle !== 'minimal' && (
+        <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+          <div className="bg-blob w-[500px] h-[500px] bg-app-primary top-[-10%] left-[-10%]" />
+          <div className="bg-blob w-[400px] h-[400px] bg-purple-500/30 bottom-[-5%] right-[-5%] animate-float-delayed" />
+          {visualStyle === 'vibrant' && (
+            <div className="bg-blob w-[300px] h-[300px] bg-rose-500/20 top-[40%] left-[60%]" />
+          )}
+        </div>
+      )}
+
       {/* Mobile Header */}
-      <header className="md:hidden flex items-center justify-between p-4 border-b border-dark-border bg-dark-surface z-20">
-        <h1 className="font-serif text-2xl text-white tracking-tight">Pauvéll</h1>
-        <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="p-2 text-gray-400 hover:text-white">
+      <header className="md:hidden flex items-center justify-between p-4 border-b border-app-border bg-app-surface z-20">
+        <h1 className="font-serif text-2xl text-app-text tracking-tight">{t.appName}</h1>
+        <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="p-2 text-app-muted hover:text-app-text">
           {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
       </header>
 
       {/* Sidebar Navigation */}
       <nav className={cn(
-        "fixed md:static inset-y-0 left-0 w-64 bg-dark-surface border-r border-dark-border p-6 flex flex-col gap-8 z-10 transition-transform duration-300 ease-in-out md:translate-x-0",
+        "fixed md:static inset-y-0 left-0 w-64 bg-app-surface border-r border-app-border p-6 flex flex-col gap-8 z-10 transition-transform duration-300 ease-in-out md:translate-x-0",
         isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
       )}>
         <div className="hidden md:block">
-          <h1 className="font-serif text-3xl text-white tracking-tight">Pauvéll</h1>
-          <p className="text-sm text-gray-400 mt-1">Productividad & Bienestar</p>
+          <h1 className="font-serif text-3xl text-app-text tracking-tight">{t.appName}</h1>
+          <p className="text-sm text-app-muted mt-1">{t.tagline}</p>
         </div>
 
         <div className="flex flex-col gap-2 flex-1 mt-16 md:mt-0">
@@ -389,7 +450,7 @@ Usuario: "${content}"
             )}
           >
             <LayoutDashboard className="w-5 h-5" />
-            <span className="font-medium">Tablero</span>
+            <span className="font-medium">{t.dashboard}</span>
           </button>
           
           <button
@@ -400,7 +461,7 @@ Usuario: "${content}"
             )}
           >
             <MessageSquare className="w-5 h-5" />
-            <span className="font-medium">Pauvéll Assistant</span>
+            <span className="font-medium">{t.assistant}</span>
           </button>
 
           <button
@@ -411,7 +472,7 @@ Usuario: "${content}"
             )}
           >
             <Target className="w-5 h-5" />
-            <span className="font-medium">Proyectos</span>
+            <span className="font-medium">{t.projects}</span>
           </button>
 
           <button
@@ -422,7 +483,7 @@ Usuario: "${content}"
             )}
           >
             <BookOpen className="w-5 h-5" />
-            <span className="font-medium">Study Hub</span>
+            <span className="font-medium">{t.studyHub}</span>
           </button>
 
           <button
@@ -433,7 +494,7 @@ Usuario: "${content}"
             )}
           >
             <Trophy className="w-5 h-5" />
-            <span className="font-medium">Recompensas</span>
+            <span className="font-medium">{t.rewards}</span>
           </button>
 
           <button
@@ -444,7 +505,7 @@ Usuario: "${content}"
             )}
           >
             <SettingsIcon className="w-5 h-5" />
-            <span className="font-medium">Configuración</span>
+            <span className="font-medium">{t.settings}</span>
           </button>
         </div>
 
@@ -501,7 +562,16 @@ Usuario: "${content}"
                     onClick={() => setActiveTab('assistant')}
                     className="mt-4 w-full py-2 bg-app-bg hover:bg-app-border border border-app-border rounded-lg text-sm font-medium text-app-primary transition-colors"
                   >
-                    Hablar con Pauvéll
+                    {t.assistant}
+                  </button>
+
+                  <button 
+                    onClick={requestWellbeingTip}
+                    disabled={isTyping}
+                    className="mt-2 w-full py-2 bg-app-primary-light hover:bg-app-primary/20 border border-app-primary/30 rounded-lg text-sm font-medium text-app-primary transition-colors flex items-center justify-center gap-2"
+                  >
+                    <Sparkle className="w-4 h-4" />
+                    {t.needTip}
                   </button>
                 </div>
               </div>
@@ -514,7 +584,7 @@ Usuario: "${content}"
               onUpdateProject={(p) => setProjects(projects.map(proj => proj.id === p.id ? p : proj))}
             />
           ) : activeTab === 'study' ? (
-            <StudyHub />
+            <StudyHub userProfile={userProfile} />
           ) : activeTab === 'rewards' ? (
             <AvatarRewards 
               userProfile={userProfile} 
@@ -539,10 +609,14 @@ Usuario: "${content}"
               themeColor={themeColor}
               themeFont={themeFont}
               alarmSound={alarmSound}
+              language={language}
+              visualStyle={visualStyle}
               onUpdateThemeMode={setThemeMode}
               onUpdateThemeColor={setThemeColor}
               onUpdateThemeFont={setThemeFont}
               onUpdateAlarmSound={setAlarmSound}
+              onUpdateLanguage={setLanguage}
+              onUpdateVisualStyle={setVisualStyle}
               onCustomColorExtracted={(color) => {
                 document.documentElement.style.setProperty('--custom-primary', color);
                 

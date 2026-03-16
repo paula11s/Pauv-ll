@@ -11,6 +11,7 @@ interface ProfileSetupProps {
 export function ProfileSetup({ onComplete, hasEmail }: ProfileSetupProps) {
   const [role, setRole] = useState('Estudiante');
   const [profession, setProfession] = useState('');
+  const [semester, setSemester] = useState('');
   const [goals, setGoals] = useState<string[]>([]);
   const [wantsEmailTips, setWantsEmailTips] = useState(false);
 
@@ -31,7 +32,7 @@ export function ProfileSetup({ onComplete, hasEmail }: ProfileSetupProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onComplete({ role, profession: profession.trim(), goals, wantsEmailTips });
+    onComplete({ role, profession: profession.trim(), semester: semester.trim(), goals, wantsEmailTips });
   };
 
   return (
@@ -85,6 +86,25 @@ export function ProfileSetup({ onComplete, hasEmail }: ProfileSetupProps) {
                   value={profession}
                   onChange={(e) => setProfession(e.target.value)}
                   placeholder="Escribe tu área..."
+                  className="w-full bg-app-bg border border-app-border rounded-xl px-4 py-3 text-app-text focus:outline-none focus:border-app-primary transition-colors"
+                />
+              </motion.div>
+            )}
+
+            {role === 'Estudiante' && (
+              <motion.div 
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                className="mt-4"
+              >
+                <label className="block text-sm font-medium text-app-muted mb-2">
+                  ¿En qué semestre vas?
+                </label>
+                <input
+                  type="text"
+                  value={semester}
+                  onChange={(e) => setSemester(e.target.value)}
+                  placeholder="Ej. 5to semestre, 3er año..."
                   className="w-full bg-app-bg border border-app-border rounded-xl px-4 py-3 text-app-text focus:outline-none focus:border-app-primary transition-colors"
                 />
               </motion.div>

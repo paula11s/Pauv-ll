@@ -4,10 +4,13 @@ export type ThemeMode = 'light' | 'dark';
 export type ThemeColor = 'blue' | 'green' | 'purple' | 'rose' | 'custom';
 export type ThemeFont = 'inter' | 'roboto' | 'nunito' | 'hyperlegible';
 export type AlarmSound = 'chime' | 'bell' | 'digital';
+export type Language = 'es' | 'en' | 'fr' | 'de' | 'it' | 'pt';
+export type VisualStyle = 'minimal' | 'tranquil' | 'vibrant' | 'glass';
 
 export interface UserProfile {
   role: string;
   profession?: string;
+  semester?: string;
   goals: string[];
   wantsEmailTips: boolean;
 }

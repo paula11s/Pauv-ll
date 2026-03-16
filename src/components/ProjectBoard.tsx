@@ -51,7 +51,7 @@ export function ProjectBoard({ projects, onAddProject, onDeleteProject, onUpdate
     const newTask: Task = {
       id: uuidv4(),
       title: taskTitle.trim(),
-      priority: 'Urgente',
+      priority: 'Alta',
       subSteps: [],
       completed: false
     };

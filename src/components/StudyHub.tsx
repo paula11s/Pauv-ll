@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BookOpen, Upload, Calendar, FileText, BrainCircuit, Plus, Trash2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { v4 as uuidv4 } from 'uuid';
+import { UserProfile } from '../types';
 
 interface Subject {
   id: string;
@@ -11,11 +12,32 @@ interface Subject {
   notes: string[];
 }
 
-export function StudyHub() {
-  const [subjects, setSubjects] = useState<Subject[]>([
-    { id: '1', name: 'Diseño Gráfico I', day: 'Lunes', time: '09:00 - 11:00', notes: ['Teoría del color.pdf'] },
-    { id: '2', name: 'Historia del Arte', day: 'Miércoles', time: '14:00 - 16:00', notes: [] }
-  ]);
+interface StudyHubProps {
+  userProfile: UserProfile | null;
+}
+
+export function StudyHub({ userProfile }: StudyHubProps) {
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  
+  useEffect(() => {
+    // Set initial subjects based on user profession/career
+    const profession = userProfile?.profession?.toLowerCase() || '';
+    
+    if (profession.includes('contaduría') || profession.includes('contaduria') || profession.includes('contable') || profession.includes('accounting')) {
+      setSubjects([
+        { id: '1', name: 'Contabilidad Financiera II', day: 'Lunes', time: '07:00 - 09:00', notes: ['Normas Internacionales.pdf'] },
+        { id: '2', name: 'Auditoría Integral', day: 'Miércoles', time: '18:00 - 20:00', notes: [] },
+        { id: '3', name: 'Derecho Tributario', day: 'Viernes', time: '09:00 - 11:00', notes: ['Estatuto Tributario.pdf'] }
+      ]);
+    } else {
+      // Default fallback if no specific profession is detected
+      setSubjects([
+        { id: '1', name: 'Metodología de la Investigación', day: 'Lunes', time: '09:00 - 11:00', notes: ['Guía de estudio.pdf'] },
+        { id: '2', name: 'Ética Profesional', day: 'Miércoles', time: '14:00 - 16:00', notes: [] }
+      ]);
+    }
+  }, [userProfile]);
+
   const [isAddingSubject, setIsAddingSubject] = useState(false);
   const [newSubject, setNewSubject] = useState({ name: '', day: 'Lunes', time: '' });
 

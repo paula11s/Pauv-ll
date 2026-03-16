@@ -14,6 +14,15 @@
   --color-app-primary-hover: var(--primary-hover);
   --color-app-primary-light: var(--primary-light);
   --color-app-primary-text: var(--primary-text);
+
+  --animate-float: float 25s infinite ease-in-out;
+
+  @keyframes float {
+    0% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(10%, -10%) scale(1.1); }
+    66% { transform: translate(-5%, 5%) scale(0.9); }
+    100% { transform: translate(0, 0) scale(1); }
+  }
 }
 
 :root {
@@ -81,6 +90,36 @@
   --primary-text: var(--custom-primary-text, #FFFFFF);
 }
 
+/* Visual Styles */
+.style-tranquil {
+  --bg-main: #f0f9ff;
+  --bg-surface: rgba(255, 255, 255, 0.8);
+}
+.dark.style-tranquil {
+  --bg-main: #0f172a;
+  --bg-surface: rgba(30, 41, 59, 0.8);
+}
+
+.style-vibrant {
+  --bg-main: #fdf2f8;
+  --bg-surface: rgba(255, 255, 255, 0.9);
+}
+.dark.style-vibrant {
+  --bg-main: #1e1b4b;
+  --bg-surface: rgba(49, 46, 129, 0.9);
+}
+
+.style-glass .bg-app-surface {
+  background-color: rgba(255, 255, 255, 0.6) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.dark.style-glass .bg-app-surface {
+  background-color: rgba(15, 23, 42, 0.6) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
 @layer base {
   body {
     @apply bg-app-bg text-app-text font-sans antialiased selection:bg-app-primary selection:text-app-primary-text transition-colors duration-300;
@@ -88,5 +127,10 @@
   
   h1, h2, h3, h4, h5, h6 {
     @apply font-serif tracking-tight;
+  }
+
+  /* Dynamic Background Elements */
+  .bg-blob {
+    @apply absolute blur-[100px] opacity-20 animate-float pointer-events-none;
   }
 }

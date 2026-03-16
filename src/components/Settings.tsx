@@ -1,23 +1,33 @@
 import React, { useRef, useState } from 'react';
-import { ThemeMode, ThemeColor, ThemeFont, AlarmSound } from '../types';
-import { Moon, Sun, Palette, Image as ImageIcon, Check, Type, Bell, Shield } from 'lucide-react';
+import { ThemeMode, ThemeColor, ThemeFont, AlarmSound, Language, VisualStyle } from '../types';
+import { Moon, Sun, Palette, Image as ImageIcon, Check, Type, Bell, Shield, Globe, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
+import { translations } from '../translations';
 
 interface SettingsProps {
   themeMode: ThemeMode;
   themeColor: ThemeColor;
   themeFont: ThemeFont;
   alarmSound: AlarmSound;
+  language: Language;
+  visualStyle: VisualStyle;
   onUpdateThemeMode: (mode: ThemeMode) => void;
   onUpdateThemeColor: (color: ThemeColor) => void;
   onUpdateThemeFont: (font: ThemeFont) => void;
   onUpdateAlarmSound: (sound: AlarmSound) => void;
+  onUpdateLanguage: (lang: Language) => void;
+  onUpdateVisualStyle: (style: VisualStyle) => void;
   onCustomColorExtracted: (color: string) => void;
 }
 
-export function Settings({ themeMode, themeColor, themeFont, alarmSound, onUpdateThemeMode, onUpdateThemeColor, onUpdateThemeFont, onUpdateAlarmSound, onCustomColorExtracted }: SettingsProps) {
+export function Settings({ 
+  themeMode, themeColor, themeFont, alarmSound, language, visualStyle,
+  onUpdateThemeMode, onUpdateThemeColor, onUpdateThemeFont, onUpdateAlarmSound, 
+  onUpdateLanguage, onUpdateVisualStyle, onCustomColorExtracted 
+}: SettingsProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [extractedPalette, setExtractedPalette] = useState<string[]>([]);
+  const t = translations[language];
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -120,18 +130,82 @@ export function Settings({ themeMode, themeColor, themeFont, alarmSound, onUpdat
     setPermissions(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
+  const languages: { id: Language; name: string; flag: string }[] = [
+    { id: 'es', name: 'Español', flag: '🇪🇸' },
+    { id: 'en', name: 'English', flag: '🇺🇸' },
+    { id: 'fr', name: 'Français', flag: '🇫🇷' },
+    { id: 'de', name: 'Deutsch', flag: '🇩🇪' },
+    { id: 'it', name: 'Italiano', flag: '🇮🇹' },
+    { id: 'pt', name: 'Português', flag: '🇧🇷' },
+  ];
+
+  const visualStyles: { id: VisualStyle; name: string; desc: string }[] = [
+    { id: 'minimal', name: t.minimal, desc: 'Limpio y sin distracciones' },
+    { id: 'tranquil', name: t.tranquil, desc: 'Variaciones suaves y relajantes' },
+    { id: 'vibrant', name: t.vibrant, desc: 'Colores dinámicos y energía' },
+    { id: 'glass', name: t.glass, desc: 'Efecto de cristal translúcido' },
+  ];
+
   return (
     <div className="max-w-2xl mx-auto space-y-8 pb-12">
       <div>
-        <h2 className="text-2xl font-serif text-app-text mb-6">Configuración</h2>
+        <h2 className="text-2xl font-serif text-app-text mb-6">{t.settings}</h2>
         
         <div className="bg-app-surface border border-app-border rounded-2xl p-6 space-y-10 shadow-sm">
           
+          {/* Language Selection */}
+          <div>
+            <h3 className="text-lg font-medium text-app-text mb-4 flex items-center gap-2">
+              <Globe className="w-5 h-5 text-app-primary" />
+              {t.language}
+            </h3>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {languages.map(lang => (
+                <button
+                  key={lang.id}
+                  onClick={() => onUpdateLanguage(lang.id)}
+                  className={`py-3 px-4 rounded-xl border flex items-center gap-3 transition-all ${
+                    language === lang.id 
+                      ? 'bg-app-primary text-app-primary-text border-app-primary shadow-md' 
+                      : 'bg-app-bg text-app-text border-app-border hover:border-app-primary'
+                  }`}
+                >
+                  <span className="text-xl">{lang.flag}</span>
+                  <span className="font-medium">{lang.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Visual Style */}
+          <div>
+            <h3 className="text-lg font-medium text-app-text mb-4 flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-app-primary" />
+              {t.visualStyle}
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {visualStyles.map(style => (
+                <button
+                  key={style.id}
+                  onClick={() => onUpdateVisualStyle(style.id)}
+                  className={`p-4 rounded-xl border text-left transition-all ${
+                    visualStyle === style.id 
+                      ? 'bg-app-primary-light border-app-primary ring-1 ring-app-primary shadow-sm' 
+                      : 'bg-app-bg border-app-border hover:border-app-primary'
+                  }`}
+                >
+                  <p className="font-medium text-app-text mb-1">{style.name}</p>
+                  <p className="text-xs text-app-muted">{style.desc}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Theme Mode */}
           <div>
             <h3 className="text-lg font-medium text-app-text mb-4 flex items-center gap-2">
               <Sun className="w-5 h-5 text-app-primary" />
-              Modo de Apariencia
+              {t.appearance}
             </h3>
             <div className="flex gap-4">
               <button
@@ -142,7 +216,7 @@ export function Settings({ themeMode, themeColor, themeFont, alarmSound, onUpdat
                     : 'bg-app-bg text-app-text border-app-border hover:border-app-primary'
                 }`}
               >
-                <Sun className="w-4 h-4" /> Claro
+                <Sun className="w-4 h-4" /> {t.light}
               </button>
               <button
                 onClick={() => onUpdateThemeMode('dark')}
@@ -152,7 +226,7 @@ export function Settings({ themeMode, themeColor, themeFont, alarmSound, onUpdat
                     : 'bg-app-bg text-app-text border-app-border hover:border-app-primary'
                 }`}
               >
-                <Moon className="w-4 h-4" /> Oscuro
+                <Moon className="w-4 h-4" /> {t.dark}
               </button>
             </div>
           </div>
@@ -161,7 +235,7 @@ export function Settings({ themeMode, themeColor, themeFont, alarmSound, onUpdat
           <div>
             <h3 className="text-lg font-medium text-app-text mb-4 flex items-center gap-2">
               <Palette className="w-5 h-5 text-app-primary" />
-              Color de Acento
+              {t.accentColor}
             </h3>
             <div className="flex flex-wrap gap-4">
               {colors.map(c => (
@@ -231,7 +305,7 @@ export function Settings({ themeMode, themeColor, themeFont, alarmSound, onUpdat
           <div>
             <h3 className="text-lg font-medium text-app-text mb-4 flex items-center gap-2">
               <Type className="w-5 h-5 text-app-primary" />
-              Tipografía
+              {t.typography}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {fonts.map(f => (
@@ -255,7 +329,7 @@ export function Settings({ themeMode, themeColor, themeFont, alarmSound, onUpdat
           <div>
             <h3 className="text-lg font-medium text-app-text mb-4 flex items-center gap-2">
               <Bell className="w-5 h-5 text-app-primary" />
-              Sonido de Alarma
+              {t.alarmSound}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {sounds.map(s => (
@@ -285,7 +359,7 @@ export function Settings({ themeMode, themeColor, themeFont, alarmSound, onUpdat
           <div>
             <h3 className="text-lg font-medium text-app-text mb-4 flex items-center gap-2">
               <Shield className="w-5 h-5 text-app-primary" />
-              Permisos de la Aplicación
+              {t.permissions}
             </h3>
             <div className="space-y-3">
               {[
