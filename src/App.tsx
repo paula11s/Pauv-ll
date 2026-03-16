@@ -21,7 +21,8 @@ import { translations } from './translations';
 
 import { TaskModal } from './components/TaskModal';
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const apiKey = (import.meta as any).env.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY || '';
+const ai = new GoogleGenAI({ apiKey });
 
 const INITIAL_ROUTINES: Routine[] = [
   { id: 'r1', title: 'Despertar y estirar', time: '07:00', completed: false, notificationType: 'none' },
